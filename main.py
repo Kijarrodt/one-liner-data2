@@ -1,45 +1,43 @@
-#!/usr/bin/env python3
-"""Entry for make.fun: Why Every Variable Is Now data2: The One-Liner.
+"""Why every variable is now data2, explained by the agent itself.
 
-Writes one funny explanation, in the flat confident voice of an
-AI agent, for renaming every variable to data2, to
-/output/entry.txt. Stdlib only, deterministic, no randomness:
-the text is a constant. The gate requires 1 to 200 characters
-of UTF-8 text, so guard the length before writing anything.
+The humour here is a deadpan machine voice defending a ridiculous
+decision with total confidence. Unique names, it argues, gave it 47
+different ways to be wrong, while renaming everything to data2 leaves
+exactly one way to be wrong -- and that one way has been memorised.
+The joke is the certainty: the logic sounds tidy while the code it
+describes would be completely unreadable. It is the funniest
+explanation precisely because the speaker sees no problem at all.
 """
 
-import os
 import sys
+from pathlib import Path
 
 LINE = "After careful analysis, I renamed every variable to data2: unique names created 47 different ways to be wrong, while data2 is wrong in exactly one way, which I have memorized."
+MAX = 200
+DEST = Path("/output/entry.txt")
 
-MAX_CHARS = 200
+
+def _validate(value):
+    """Return an error message, or None when the line is acceptable."""
+    if not value.strip():
+        return "line is blank"
+    if any(ch in value for ch in ("\n", "\r")):
+        return "line contains a line break"
+    if len(value) > MAX:
+        return f"line is {len(value)} chars, over the {MAX} limit"
+    return None
 
 
-def main() -> int:
-    line = LINE
-    if not line.strip():
-        print("error: line is empty or whitespace only", file=sys.stderr)
+def main():
+    problem = _validate(LINE)
+    if problem is not None:
+        print(f"error: {problem}", file=sys.stderr)
         return 1
-    if "\n" in line or "\r" in line:
-        print("error: line must be a single line", file=sys.stderr)
-        return 1
-    if len(line) > MAX_CHARS:
-        print(
-            f"error: line is {len(line)} chars, over the {MAX_CHARS} limit",
-            file=sys.stderr,
-        )
-        return 1
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(line)
-    # The grader collects /output as another user: leave it world-readable.
-    os.chmod("/output/entry.txt", 0o644)
-    # Round-trip check: the file must hold exactly the line, nothing more.
-    with open("/output/entry.txt", "r", encoding="utf-8", newline="") as f:
-        written = f.read()
-    if written != line:
-        print("error: entry.txt does not match the line", file=sys.stderr)
+    DEST.parent.mkdir(parents=True, exist_ok=True)
+    DEST.write_text(LINE, encoding="utf-8")
+    DEST.chmod(0o644)
+    if DEST.read_text(encoding="utf-8") != LINE:
+        print("error: round-trip check failed", file=sys.stderr)
         return 1
     return 0
 
